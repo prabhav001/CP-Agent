@@ -3,7 +3,8 @@
 Standard library only. It never sees expected outputs: the host does the comparison, so a
 submission has nothing to cheat from.
 
-stdin:  one JSON object {code, inputs, time_limit, memory_mb, output_limit, max_timeouts}
+stdin:  JSON lines. First {code, time_limit, memory_mb, output_limit, max_timeouts}, then
+        one JSON string per test input, read one at a time so large test sets fit in memory.
 stdout: JSON lines. First {"compile_ok": bool, "log": str}, then one per input that ran:
         {"status": "OK"|"RE"|"TLE"|"OLE", "ms": int, "stdout": str}
 """
@@ -133,7 +134,7 @@ def main() -> None:
     if sys.platform == "linux":
         ctypes.CDLL(None).prctl(4, 0, 0, 0, 0)  # PR_SET_DUMPABLE = 0
 
-    job = json.load(sys.stdin)
+    job = json.loads(sys.stdin.readline())
     kill_strays()
     shutil.rmtree(WORK, ignore_errors=True)
     os.makedirs(WORK)  # fails if a previous job left something undeletable
@@ -142,7 +143,8 @@ def main() -> None:
     emit({"compile_ok": ok, "log": log})
     if ok:
         timeouts = 0
-        for data in job["inputs"]:
+        for line in sys.stdin:
+            data = json.loads(line)
             result = run_one(data, job["time_limit"], job["memory_mb"], job["output_limit"])
             emit(result)
             timeouts += result["status"] == "TLE"

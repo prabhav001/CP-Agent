@@ -60,6 +60,14 @@ def test_deep_recursion_is_allowed(pool):
     assert pool.judge_tests(code, tests)["verdict"] == "AC"
 
 
+def test_large_test_set(pool):
+    # 300 MB of input in total: more than half the container, so it must be streamed.
+    big = "x" * (10 * 2**20)
+    code = prog("string s; cin>>s; cout<<s.size();")
+    tests = [{"input": big, "output": str(len(big))}] * 30
+    assert pool.judge_tests(code, tests)["passed"] == 30
+
+
 def test_memory_limit(pool):
     code = prog("vector<char> v(600u*1024*1024, 1); cout<<(int)v[12345];")
     assert pool.judge_tests(code, TESTS, memory_mb=256)["verdict"] == "RE"

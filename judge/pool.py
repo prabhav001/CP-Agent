@@ -12,7 +12,7 @@ from judge.problems import ProblemStore
 from judge.verdict import score
 
 IMAGE = "cp-judge:latest"
-OUTPUT_LIMIT = 4 * 1024 * 1024
+OUTPUT_LIMIT = 16 * 1024 * 1024
 
 SANDBOX_FLAGS = [
     "--network", "none",
@@ -80,14 +80,14 @@ class Pool:
         """Judge one submission against explicit tests."""
         if not tests:
             raise ValueError("a problem needs at least one test")
-        job = json.dumps({
+        header = {
             "code": code,
-            "inputs": [t["input"] for t in tests],
             "time_limit": time_limit,
             "memory_mb": memory_mb,
             "output_limit": OUTPUT_LIMIT,
             "max_timeouts": max_timeouts,
-        })
+        }
+        job = "".join(json.dumps(x) + "\n" for x in [header, *(t["input"] for t in tests)])
         deadline = 60 + (time_limit + 1) * min(len(tests), 100)
         name = self._free.get()
         healthy = False

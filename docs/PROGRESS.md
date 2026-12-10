@@ -25,7 +25,12 @@ Build guide: https://claude.ai/artifact/3mzAiHFoD1vkMB9be7ZNfB
              `data/raw/livecodebench/`
        - [ ] CodeContests
 3. [ ] Loaders, release-date split, frozen `data/manifest.jsonl`
+       - [x] Held-out: 204 problems; two hand-written solutions get AC on real hidden tests
+             (2026-12-10)
+       - [ ] Training pool loader (CodeContests)
 4. [ ] Decontamination checks
+       - [x] Test that every held-out release date is after the split
+       - [ ] MinHash overlap with training statements (needs the training pool)
 5. [ ] Baseline pass@1 and pass@8 with bootstrap CIs
 6. [ ] Training pool (10-60% solve rate) and its histogram
 

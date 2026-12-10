@@ -15,7 +15,10 @@ Status: Step 1 (the judge) is done; CI passes. See [docs/PROGRESS.md](docs/PROGR
 | Revision | `2e1fd397ee46e1388853d2af2c993145b0f1098a` |
 | Training data cutoff | No full cutoff is published. The [technical report](https://arxiv.org/abs/2409.12186) says GitHub code was collected from repositories created before February 2024. The weights were uploaded on 2024-09-18, so nothing later can be in them. |
 | Split date | Held-out problems are from contests on or after **2024-10-01**. |
-| Held-out set | **214** AtCoder problems (50 easy, 50 medium, 114 hard), 2024-10 to 2025-04, from [LiveCodeBench](https://huggingface.co/datasets/livecodebench/code_generation_lite) revision `0fe84c3`. |
+| Held-out set | **204** AtCoder problems (49 easy, 48 medium, 107 hard), 2024-10 to 2025-04, from [LiveCodeBench](https://huggingface.co/datasets/livecodebench/code_generation_lite) revision `0fe84c3`. Frozen with file hashes in [`data/manifest.jsonl`](data/manifest.jsonl). |
+
+To rebuild it, download `test5.jsonl` and `test6.jsonl` at that revision into
+`data/raw/livecodebench/`, then run `python -m data.livecodebench`.
 
 ## Judge
 
@@ -46,5 +49,5 @@ on Docker 29.1.3 in WSL2, 32 logical cores, 2026-12-10:
 ### Sandbox
 
 No network, no shared memory, read-only root filesystem, 128 MB `tmpfs`, 1 CPU, 512 MB per
-container, 64 processes, all capabilities dropped, non-root user, 4 MB output cap, per-problem
+container, 64 processes, all capabilities dropped, non-root user, 16 MB output cap, per-problem
 memory limit on the submission. Expected outputs never enter the container.

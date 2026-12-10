@@ -41,3 +41,12 @@ Newest last. Each entry: what was decided, and why.
 13. **Held-out set is LiveCodeBench's stdin/stdout problems after the split: 214, all AtCoder.**
     The other 125 after the split are LeetCode function problems, which need a different harness.
     No AtCoder top-up is needed (target was about 150). No Codeforces problems fall in this window.
+14. **10 of the 214 are skipped** (4 need floating-point tolerance, 6 accept several answers),
+    leaving 204. Found by matching the statement wording.
+15. **Hidden tests are unpickled with globals disabled.** The dataset stores them as a pickled
+    string, and a plain `pickle.loads` on a downloaded file can run code.
+16. **4 s time limit and 256 MB memory for every problem.** The dataset has no limits. AtCoder
+    usually allows 2 s and 1024 MB, so a rare memory-hungry correct solution may be marked RE.
+17. **Judge streams test inputs and allows 16 MB of output** (was 4 MB). One problem has 158 MB of
+    tests and some expected outputs reach 11 MB. All tests are kept rather than trimmed.
+18. **Output case must match.** A few problems accept `yes` for `Yes`; the judge does not.
