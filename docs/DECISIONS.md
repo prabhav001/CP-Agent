@@ -26,3 +26,15 @@ Newest last. Each entry: what was decided, and why.
 9. **Docker Engine inside WSL Ubuntu, not Docker Desktop.** vLLM needs Linux, so the judge and
    training can run in the same place. The Linux venv is `~/venvs/cp-agent`; the Windows `.venv`
    is only for editing and host-side tests.
+
+## 2026-12-10: base model
+
+10. **Qwen2.5-Coder-1.5B-Instruct.** It is a code model, Apache 2.0, small enough to train with LoRA
+    on the RTX 4090, and old enough that LiveCodeBench has problems released after it. SmolLM2-1.7B
+    and OLMo-2-1B are also Apache 2.0, but their cards report no code benchmark and no data cutoff.
+    A newer model would leave few or no later problems to test on.
+11. **Split at 2024-10-01, based on the release date.** No full training cutoff is published (only
+    "before February 2024" for GitHub code), so the weight upload date, 2024-09-18, is the bound
+    that can be proved. This gives up some usable months in exchange for certainty.
+12. **Instruct variant, not the base one.** The reward and agent both need chat prompts and a fenced
+    code block in the reply.

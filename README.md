@@ -7,6 +7,15 @@ competitive-programming problems released after the base model's training cutoff
 Status: Step 1 (the judge) is done; CI passes. See [docs/PROGRESS.md](docs/PROGRESS.md) and
 [docs/DECISIONS.md](docs/DECISIONS.md).
 
+## Base model and date split
+
+| | |
+| --- | --- |
+| Model | [`Qwen/Qwen2.5-Coder-1.5B-Instruct`](https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct) (1.54B parameters, Apache 2.0) |
+| Revision | `2e1fd397ee46e1388853d2af2c993145b0f1098a` |
+| Training data cutoff | No full cutoff is published. The [technical report](https://arxiv.org/abs/2409.12186) says GitHub code was collected from repositories created before February 2024. The weights were uploaded on 2024-09-18, so nothing later can be in them. |
+| Split date | Held-out problems are from contests on or after **2024-10-01**. |
+
 ## Judge
 
 Needs Docker with a Linux engine.

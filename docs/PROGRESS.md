@@ -14,9 +14,10 @@ Build guide: https://claude.ai/artifact/3mzAiHFoD1vkMB9be7ZNfB
 8. [x] Record throughput in the README: 822 submissions/minute at pool size 24
 9. [x] CI green on GitHub (2026-12-10, commit `5e1989e`)
 
-## Step 2: problems, split and baseline
+## Step 2: problems, split and baseline (in progress)
 
-1. [ ] Pick the base model; write its ID and training cutoff in the README (before any download)
+1. [x] Pick the base model; write its ID and training cutoff in the README (before any download)
+       Qwen2.5-Coder-1.5B-Instruct, split date 2024-10-01 (2026-12-10)
 2. [ ] Check LiveCodeBench and CodeContests field names and release dates against the real datasets
 3. [ ] Loaders, release-date split, frozen `data/manifest.jsonl`
 4. [ ] Decontamination checks
