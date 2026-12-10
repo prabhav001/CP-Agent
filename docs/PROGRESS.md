@@ -18,19 +18,19 @@ Build guide: https://claude.ai/artifact/3mzAiHFoD1vkMB9be7ZNfB
 
 1. [x] Pick the base model; write its ID and training cutoff in the README (before any download)
        Qwen2.5-Coder-1.5B-Instruct, split date 2024-10-01 (2026-12-10)
-2. [ ] Check LiveCodeBench and CodeContests field names and release dates against the real datasets
+2. [x] Check LiveCodeBench and CodeContests field names and release dates against the real datasets
        - [x] LiveCodeBench: 214 usable held-out problems (2026-12-10). Fields: `question_id`,
              `contest_date`, `platform`, `difficulty`, `question_content`, `public_test_cases`,
              `private_test_cases` (compressed). Files `test5.jsonl`, `test6.jsonl` in
              `data/raw/livecodebench/`
-       - [ ] CodeContests
-3. [ ] Loaders, release-date split, frozen `data/manifest.jsonl`
+       - [x] CodeContests: fields and language codes match the dataset card
+3. [x] Loaders, release-date split, frozen `data/manifest.jsonl`
        - [x] Held-out: 204 problems; two hand-written solutions get AC on real hidden tests
              (2026-12-10)
-       - [ ] Training pool loader (CodeContests)
-4. [ ] Decontamination checks
+       - [x] Training candidates: 6,546 verified CodeContests problems (2026-12-10)
+4. [x] Decontamination checks
        - [x] Test that every held-out release date is after the split
-       - [ ] MinHash overlap with training statements (needs the training pool)
+       - [x] MinHash and title overlap with training problems (5 dropped)
 5. [ ] Baseline pass@1 and pass@8 with bootstrap CIs
 6. [ ] Training pool (10-60% solve rate) and its histogram
 

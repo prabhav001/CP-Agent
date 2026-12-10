@@ -17,6 +17,16 @@ Status: Step 1 (the judge) is done; CI passes. See [docs/PROGRESS.md](docs/PROGR
 | Split date | Held-out problems are from contests on or after **2024-10-01**. |
 | Held-out set | **204** AtCoder problems (49 easy, 48 medium, 107 hard), 2024-10 to 2025-04, from [LiveCodeBench](https://huggingface.co/datasets/livecodebench/code_generation_lite) revision `0fe84c3`. Frozen with file hashes in [`data/manifest.jsonl`](data/manifest.jsonl). |
 
+### Training candidates
+
+**6,546** problems from [CodeContests](https://huggingface.co/datasets/deepmind/code_contests)
+(revision `802411c`, CC BY 4.0): 4,746 Codeforces, 1,091 AtCoder, 709 Aizu. Each one has a reference
+C++ solution that passes its tests in our judge, and none shares a title or near-identical statement
+with the held-out set. Listed in [`data/train_candidates.jsonl`](data/train_candidates.jsonl).
+Rebuild with `python -m data.codecontests` (needs Docker).
+
+### Rebuilding the held-out set
+
 To rebuild it, download `test5.jsonl` and `test6.jsonl` at that revision into
 `data/raw/livecodebench/`, then run `python -m data.livecodebench`.
 

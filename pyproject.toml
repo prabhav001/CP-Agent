@@ -7,7 +7,8 @@ dependencies = []
 
 [project.optional-dependencies]
 judge = ["mcp>=2.3,<3"]
-dev = ["cp-agent[judge]", "pytest", "ruff"]
+data = ["pyarrow>=26", "datasketch>=2,<3"]
+dev = ["cp-agent[judge,data]", "pytest", "ruff"]
 
 [build-system]
 requires = ["setuptools>=68"]

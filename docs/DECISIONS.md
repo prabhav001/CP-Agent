@@ -50,3 +50,18 @@ Newest last. Each entry: what was decided, and why.
 17. **Judge streams test inputs and allows 16 MB of output** (was 4 MB). One problem has 158 MB of
     tests and some expected outputs reach 11 MB. All tests are kept rather than trimmed.
 18. **Output case must match.** A few problems accept `yes` for `Yes`; the judge does not.
+
+## 2026-12-10: training candidates
+
+19. **A training problem must be solvable in our judge:** one of up to 3 reference C++ solutions
+    has to pass its tests. This removed 562 of 7,108 candidates (broken tests, multiple valid
+    answers, or over our limits) that would otherwise give the model a wrong reward.
+20. **At most 20 hidden tests per training problem**, each under 100,000 characters, sampled with a
+    fixed seed. The reward runs thousands of times, so speed matters more than thoroughness here.
+    The held-out set keeps all its tests.
+21. **Skip statements over 4,000 characters and machine-translated ones**, to keep prompts short
+    and clean.
+22. **Overlap check:** same normalised title, or MinHash similarity of word 5-grams of 0.5 or more.
+    5 problems were dropped, all by title. Training problems are cheap, so false positives are fine.
+23. **The training pool size is not fixed.** Start with enough problems to train on and add more
+    later if needed, so the solve-rate sampling must be able to continue where it stopped.
