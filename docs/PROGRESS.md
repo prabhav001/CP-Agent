@@ -19,6 +19,11 @@ Build guide: https://claude.ai/artifact/3mzAiHFoD1vkMB9be7ZNfB
 1. [x] Pick the base model; write its ID and training cutoff in the README (before any download)
        Qwen2.5-Coder-1.5B-Instruct, split date 2024-10-01 (2026-12-10)
 2. [ ] Check LiveCodeBench and CodeContests field names and release dates against the real datasets
+       - [x] LiveCodeBench: 214 usable held-out problems (2026-12-10). Fields: `question_id`,
+             `contest_date`, `platform`, `difficulty`, `question_content`, `public_test_cases`,
+             `private_test_cases` (compressed). Files `test5.jsonl`, `test6.jsonl` in
+             `data/raw/livecodebench/`
+       - [ ] CodeContests
 3. [ ] Loaders, release-date split, frozen `data/manifest.jsonl`
 4. [ ] Decontamination checks
 5. [ ] Baseline pass@1 and pass@8 with bootstrap CIs

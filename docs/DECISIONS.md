@@ -38,3 +38,6 @@ Newest last. Each entry: what was decided, and why.
     that can be proved. This gives up some usable months in exchange for certainty.
 12. **Instruct variant, not the base one.** The reward and agent both need chat prompts and a fenced
     code block in the reply.
+13. **Held-out set is LiveCodeBench's stdin/stdout problems after the split: 214, all AtCoder.**
+    The other 125 after the split are LeetCode function problems, which need a different harness.
+    No AtCoder top-up is needed (target was about 150). No Codeforces problems fall in this window.

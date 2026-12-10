@@ -15,6 +15,7 @@ Status: Step 1 (the judge) is done; CI passes. See [docs/PROGRESS.md](docs/PROGR
 | Revision | `2e1fd397ee46e1388853d2af2c993145b0f1098a` |
 | Training data cutoff | No full cutoff is published. The [technical report](https://arxiv.org/abs/2409.12186) says GitHub code was collected from repositories created before February 2024. The weights were uploaded on 2024-09-18, so nothing later can be in them. |
 | Split date | Held-out problems are from contests on or after **2024-10-01**. |
+| Held-out set | **214** AtCoder problems (50 easy, 50 medium, 114 hard), 2024-10 to 2025-04, from [LiveCodeBench](https://huggingface.co/datasets/livecodebench/code_generation_lite) revision `0fe84c3`. |
 
 ## Judge
 
