@@ -1,0 +1,26 @@
+[project]
+name = "cp-agent"
+version = "0.1.0"
+description = "RL-trained competitive-programming model with a sandboxed C++ judge and a repair agent"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+judge = ["mcp>=2.3,<3"]
+dev = ["cp-agent[judge]", "pytest", "ruff"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["judge"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

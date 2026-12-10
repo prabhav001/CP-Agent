@@ -1,0 +1,17 @@
+name: ci
+on: [push, pull_request]
+
+jobs:
+  judge:
+    runs-on: ubuntu-24.04
+    env:
+      CP_REQUIRE_DOCKER: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv venv --python 3.11
+      - run: uv pip install -e ".[dev]"
+      - run: uv run --no-project ruff check .
+      - run: docker build -t cp-judge judge
+      - run: uv run --no-project pytest -v
+      - run: uv run --no-project python -m judge.bench --jobs 50
