@@ -4,7 +4,7 @@ Train a small open code model with GRPO, using a sandboxed C++17 judge as the re
 in an agent that repairs its own code from compiler and test feedback. Evaluated on
 competitive-programming problems released after the base model's training cutoff.
 
-Status: Step 1 (the judge) passes its tests locally; CI not yet run. See [docs/PROGRESS.md](docs/PROGRESS.md) and
+Status: Step 1 (the judge) is done; CI passes. See [docs/PROGRESS.md](docs/PROGRESS.md) and
 [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Judge

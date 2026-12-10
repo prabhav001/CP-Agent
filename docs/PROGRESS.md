@@ -2,7 +2,7 @@
 
 Build guide: https://claude.ai/artifact/3mzAiHFoD1vkMB9be7ZNfB
 
-## Step 1: the judge (in progress)
+## Step 1: the judge (done)
 
 1. [x] Runner: compile once, run every test, verdicts AC / WA / RE / TLE / OLE / CE
 2. [x] Warm container pool with sandbox limits
@@ -12,7 +12,7 @@ Build guide: https://claude.ai/artifact/3mzAiHFoD1vkMB9be7ZNfB
 6. [x] Install Docker on the GPU PC (Docker 29.1.3 inside WSL Ubuntu, user `prabhav`)
 7. [x] Build the image; all 28 tests pass, including the 16 sandbox tests (2026-12-10)
 8. [x] Record throughput in the README: 822 submissions/minute at pool size 24
-9. [ ] CI green on GitHub
+9. [x] CI green on GitHub (2026-12-10, commit `5e1989e`)
 
 ## Step 2: problems, split and baseline
 
