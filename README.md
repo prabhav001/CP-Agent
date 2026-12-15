@@ -32,6 +32,20 @@ On the 212 recent Codeforces problems there is no measurable change:
 
 Most of these problems are far beyond a 1.5B model, before or after training.
 
+### Against a bigger model
+
+The 156 held-out problems released after Qwen2.5-Coder-32B (4-bit, served by Ollama), first 8
+samples of each model:
+
+| Model | pass@1 (95% CI) | pass@8 (95% CI) | Easy / medium / hard pass@1 |
+| --- | --- | --- | --- |
+| 1.5B, before training | 9.2% (5.8 to 13.0) | 18.6% (12.8 to 25.0) | 30% / 5% / 1% |
+| 1.5B, after GRPO | 14.2% (9.5 to 19.2) | 22.4% (16.0 to 28.8) | 44% / 7% / 3% |
+| 32B, not trained by us | 32.9% (26.6 to 39.5) | 48.1% (40.4 to 55.8) | 89% / 33% / 5% |
+
+Training closes a small part of the gap to a model more than 20 times larger. Hard problems stay
+out of reach for every model here.
+
 ## Baseline
 
 The base model on the 204 held-out problems, 16 samples each at temperature 0.8:

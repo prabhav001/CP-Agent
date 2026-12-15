@@ -40,8 +40,9 @@ Extra, not in the build guide:
 
 - [x] Codeforces test set: 212 recent problems with topic tags (2026-12-11)
 - [x] Score the base and trained models on it: pass@1 1.0% to 1.5%, within noise (2026-12-11)
-- [ ] 32B comparison on the 156 held-out problems after 2024-11-12, via Ollama (`eval/ollama.py`;
-      answers generated 2026-12-11, judging still to do)
+- [x] 32B comparison on the 156 held-out problems after 2024-11-12, via Ollama (`eval/ollama.py`):
+      pass@1 32.9% against 9.2% (1.5B) and 14.2% (1.5B after GRPO) (2026-12-15)
+- [ ] 7B: baseline, then GRPO
 - [x] Results viewer (`python -m eval.viewer`): problems, the model's code and test-by-test results
 
 ## Step 3: GRPO training (in progress)
@@ -51,10 +52,11 @@ Extra, not in the build guide:
 3. [x] Main run: 1,427 steps in 5 hours, peak 14.9 GB, curves in MLflow (2026-12-11)
 4. [x] Dev-split pass@1 before and after: 24.2% to 53.8% (difference +29.5, 95% CI 18.8 to 39.8)
        - [x] Held-out, once for this configuration: 8.8% to 14.4% (+5.6, 95% CI 3.2 to 8.2)
-5. [ ] Two ablations (grow the training pool first: the main run saturated it)
+5. [ ] Second main run on the 396-problem pool, 3 hours (started 2026-12-15, `runs/grpo/pool396`)
+6. [ ] Two ablations
        - [x] Grow the pool: all 6,546 candidates sampled, 396 training and 80 dev problems
              (2026-12-11)
-6. [x] Reward hacking check: none found (see decision 42)
+7. [x] Reward hacking check: none found (see decision 42)
 
 ## Step 4: repair agent and LLMOps
 

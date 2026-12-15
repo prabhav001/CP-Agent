@@ -167,3 +167,12 @@ Newest last. Each entry: what was decided, and why.
 50. **The pool after sampling every candidate is 396 training and 80 dev problems**, up from 206 and
     40, still below the guide's 1,000. The earlier before/after dev numbers are on the first 40, so
     the next run needs a fresh base-model score on all 80.
+51. **Second run on the 396-problem pool, 3 hours instead of 5.** The pool is about twice as large,
+    so 3 hours is about 8 passes over it against 28 before, which should avoid the saturation seen
+    in decision 41. Saved checkpoints every 50 steps allow an earlier stop. Results go to
+    `runs/grpo/pool396`; the first run is kept. The old model is also scored on all 80 dev
+    problems so the two runs compare on the same set.
+52. **32B results, compared on the first 8 samples of every model** (156 problems): pass@1 32.9%
+    (95% CI 26.6 to 39.5), against 9.2% for the 1.5B and 14.2% for the trained 1.5B. Easy 89%,
+    medium 33%, hard 5%. Its answers hit the 1,024-token limit in 64 of 1,248 attempts because it
+    explains before the code, so its score is slightly understated. It is 4-bit quantised.
