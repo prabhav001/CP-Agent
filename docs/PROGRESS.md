@@ -14,7 +14,7 @@ Build guide: https://claude.ai/artifact/3mzAiHFoD1vkMB9be7ZNfB
 8. [x] Record throughput in the README: 822 submissions/minute at pool size 24
 9. [x] CI green on GitHub (2026-12-10, commit `5e1989e`)
 
-## Step 2: problems, split and baseline (in progress)
+## Step 2: problems, split and baseline (done)
 
 1. [x] Pick the base model; write its ID and training cutoff in the README (before any download)
        Qwen2.5-Coder-1.5B-Instruct, split date 2024-10-01 (2026-12-10)
@@ -31,14 +31,30 @@ Build guide: https://claude.ai/artifact/3mzAiHFoD1vkMB9be7ZNfB
 4. [x] Decontamination checks
        - [x] Test that every held-out release date is after the split
        - [x] MinHash and title overlap with training problems (5 dropped)
-5. [ ] Baseline pass@1 and pass@8 with bootstrap CIs
-6. [ ] Training pool (10-60% solve rate) and its histogram
+5. [x] Baseline on held-out: pass@1 8.8% (95% CI 5.9-11.9), pass@8 19.4% (14.3-24.6)
+       (2026-12-11)
+6. [x] Training pool (10-60% solve rate) and its histogram: 206 training and 40 dev problems from
+       2,009 sampled candidates (2026-12-11), `docs/figures/train_solve_rate.png`
 
-## Step 3: GRPO training
+Extra, not in the build guide:
 
-1. [ ] Verify TRL APIs against the installed version
-2. [ ] Reward functions and trainer
-3. [ ] Main run and two ablations
+- [x] Codeforces test set: 212 recent problems with topic tags (2026-12-11)
+- [x] Score the base and trained models on it: pass@1 1.0% to 1.5%, within noise (2026-12-11)
+- [ ] 32B comparison on the 156 held-out problems after 2024-11-12, via Ollama (`eval/ollama.py`;
+      answers generated 2026-12-11, judging still to do)
+- [x] Results viewer (`python -m eval.viewer`): problems, the model's code and test-by-test results
+
+## Step 3: GRPO training (in progress)
+
+1. [x] Verify TRL APIs against the installed version (1.20.0)
+2. [x] Reward functions and trainer; 3-step test passes with and without vLLM (2026-12-11)
+3. [x] Main run: 1,427 steps in 5 hours, peak 14.9 GB, curves in MLflow (2026-12-11)
+4. [x] Dev-split pass@1 before and after: 24.2% to 53.8% (difference +29.5, 95% CI 18.8 to 39.8)
+       - [x] Held-out, once for this configuration: 8.8% to 14.4% (+5.6, 95% CI 3.2 to 8.2)
+5. [ ] Two ablations (grow the training pool first: the main run saturated it)
+       - [x] Grow the pool: all 6,546 candidates sampled, 396 training and 80 dev problems
+             (2026-12-11)
+6. [x] Reward hacking check: none found (see decision 42)
 
 ## Step 4: repair agent and LLMOps
 
