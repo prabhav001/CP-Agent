@@ -76,7 +76,7 @@ class Pool:
         self.close()
 
     def judge_tests(self, code: str, tests: list[dict], time_limit: float = 2.0,
-                    memory_mb: int = 256, max_timeouts: int = 3) -> dict:
+                    memory_mb: int = 256, max_timeouts: int = 3, detail: bool = False) -> dict:
         """Judge one submission against explicit tests."""
         if not tests:
             raise ValueError("a problem needs at least one test")
@@ -96,7 +96,7 @@ class Pool:
                 r = _docker("exec", "-i", name, "python3", "-I", "/opt/runner.py",
                             input=job, timeout=deadline)
                 if r.returncode == 0:
-                    result = score(r.stdout, tests)
+                    result = score(r.stdout, tests, detail)
                     healthy = True
                     return result
             except (subprocess.TimeoutExpired, ValueError):

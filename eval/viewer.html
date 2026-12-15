@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CP Agent results</title>
+<style>
+:root {
+  color-scheme:light dark;
+  --bg:#f6f7f9; --panel:#fff; --text:#1c2128; --dim:#667080; --line:#dfe3e8; --accent:#2a6fdb;
+  --code:#f3f5f8; --AC:#1a7f37; --WA:#cf222e; --CE:#7c3aed; --RE:#c2570c; --TLE:#9a6700;
+  --OLE:#0f766e; --NOCODE:#6b7280;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:#0f1216; --panel:#171b21; --text:#e3e7ec; --dim:#8e98a5; --line:#2a313a; --accent:#6ea8ff;
+    --code:#10141a; --AC:#3fb950; --WA:#f85149; --CE:#a78bfa; --RE:#fb8f44; --TLE:#d9a520;
+    --OLE:#2dd4bf; --NOCODE:#8b949e;
+  }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:14px/1.55 system-ui, "Segoe UI", sans-serif;
+  display:grid; grid-template-columns:320px 1fr; grid-template-rows:auto 1fr; height:100vh; }
+header { grid-column:1/3; display:flex; gap:16px; align-items:center; flex-wrap:wrap;
+  padding:10px 16px; background:var(--panel); border-bottom:1px solid var(--line); }
+h1 { font-size:16px; margin:0; }
+h2 { font-size:20px; margin:0 0 4px; }
+h3 { font-size:13px; text-transform:uppercase; letter-spacing:.05em; color:var(--dim); margin:22px 0 8px; }
+select, input { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line);
+  border-radius:6px; padding:5px 8px; }
+#stats { color:var(--dim); margin-left:auto; }
+aside { overflow:auto; border-right:1px solid var(--line); background:var(--panel); }
+.filters { position:sticky; top:0; background:var(--panel); padding:10px; display:grid; gap:6px;
+  grid-template-columns:1fr 1fr; border-bottom:1px solid var(--line); }
+.filters input { grid-column:1/3; }
+.item { display:flex; gap:8px; width:100%; text-align:left; padding:8px 12px; border:0; cursor:pointer;
+  background:none; color:inherit; font:inherit; border-bottom:1px solid var(--line); align-items:center; }
+.item:hover { background:var(--bg); }
+.item.on { box-shadow:inset 3px 0 var(--accent); background:var(--bg); }
+.item .name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.item small { color:var(--dim); }
+.score { font-variant-numeric:tabular-nums; font-weight:600; color:var(--dim); }
+.score.some { color:var(--AC); }
+main { overflow:auto; padding:20px 24px 60px; }
+.cols { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:24px; align-items:start; }
+@media (max-width:1100px) { .cols { grid-template-columns:minmax(0,1fr); } }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; }
+.meta { color:var(--dim); margin-bottom:12px; }
+.meta a { color:var(--accent); }
+.tag { display:inline-block; border:1px solid var(--line); border-radius:99px; padding:0 8px; margin:0 4px 4px 0; font-size:12px; }
+.statement { white-space:pre-wrap; overflow-wrap:anywhere; }
+pre { background:var(--code); border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin:0;
+  overflow:auto; max-height:560px; font:12.5px/1.5 ui-monospace, Consolas, monospace; }
+.attempts { display:grid; grid-template-columns:repeat(8, 1fr); gap:6px; }
+.attempt { border:1.5px solid var(--c); color:var(--c); background:none; border-radius:7px; padding:4px 0;
+  cursor:pointer; font:600 12px system-ui; }
+.attempt.on { background:var(--c); color:var(--panel); }
+.verdict { display:inline-block; color:var(--c); border:1.5px solid var(--c); border-radius:6px;
+  padding:1px 10px; font-weight:700; }
+.tests { display:flex; flex-wrap:wrap; gap:4px; }
+.test { min-width:42px; text-align:center; border-radius:5px; padding:2px 4px; font:600 11px system-ui;
+  background:var(--c); color:var(--panel); }
+.test.skip { background:var(--line); color:var(--dim); }
+.sample { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin-bottom:10px; }
+.sample label { display:block; font-size:12px; color:var(--dim); margin-bottom:2px; }
+.sample pre { max-height:180px; }
+.note { color:var(--dim); }
+.empty { color:var(--dim); padding:20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>CP Agent results</h1>
+  <select id="run" aria-label="Which results"></select>
+  <span id="stats"></span>
+</header>
+<aside>
+  <div class="filters">
+    <input id="search" placeholder="Search title or ID" aria-label="Search">
+    <select id="difficulty" aria-label="Difficulty"></select>
+    <select id="solved" aria-label="Solved">
+      <option value="">All results</option>
+      <option value="yes">Solved at least once</option>
+      <option value="no">Never solved</option>
+    </select>
+    <select id="topic" aria-label="Topic" style="grid-column:1/3"></select>
+  </div>
+  <div id="list"></div>
+</aside>
+<main id="main"></main>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const NAMES = {AC:"Accepted", WA:"Wrong answer", CE:"Compile error", RE:"Runtime error",
+  TLE:"Time limit exceeded", OLE:"Output limit exceeded", NOCODE:"No code in reply"};
+const $ = id => document.getElementById(id);
+let run = DATA.runs[0], current = null, attempt = 0;
+
+// All text goes in through textContent, never as HTML.
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "color") node.style.setProperty("--c", `var(--${v})`);
+    else node[k] = v;
+  }
+  node.append(...children.filter(c => c !== null && c !== undefined && c !== false));
+  return node;
+}
+
+const SYMBOLS = {"\\leq":"≤", "\\le":"≤", "\\geq":"≥", "\\ge":"≥", "\\neq":"≠", "\\ldots":"…",
+  "\\dots":"…", "\\cdots":"⋯", "\\vdots":"⋮", "\\times":"×", "\\cdot":"·", "\\rightarrow":"→", "\\to":"→"};
+const readable = text => text.replace(/(\{\})?\^\{?\\circ\}?/g, "°").replace(/\\[a-z]+/g, m => SYMBOLS[m] ?? m).replace(/\$+/g, "");
+
+function band(d) {
+  if (typeof d !== "number") return d ?? "unrated";
+  return d < 1200 ? "under 1200" : d < 1700 ? "1200–1699" : d < 2200 ? "1700–2199" : "2200 and up";
+}
+
+function options(select, label, values) {
+  select.replaceChildren(el("option", {value:"", textContent:label}),
+    ...values.map(v => el("option", {value:v, textContent:v})));
+}
+
+function setRun(i) {
+  run = DATA.runs[i];
+  const order = ["easy","medium","hard","under 1200","1200–1699","1700–2199","2200 and up","unrated"];
+  options($("difficulty"), "All levels",
+    [...new Set(run.rows.map(r => band(r.difficulty)))].sort((a,b) => order.indexOf(a) - order.indexOf(b)));
+  const topics = [...new Set(run.rows.flatMap(r => DATA.problems[r.id].tags))].sort();
+  options($("topic"), "All topics", topics);
+  $("topic").hidden = topics.length === 0;
+  current = null;
+  list();
+}
+
+function list() {
+  const q = $("search").value.toLowerCase();
+  const rows = run.rows.filter(r => {
+    const p = DATA.problems[r.id];
+    return (!q || (p.title + " " + r.id).toLowerCase().includes(q))
+      && (!$("difficulty").value || band(r.difficulty) === $("difficulty").value)
+      && (!$("topic").value || p.tags.includes($("topic").value))
+      && (!$("solved").value || (r.correct > 0) === ($("solved").value === "yes"));
+  }).sort((a,b) => b.correct - a.correct || a.id.localeCompare(b.id));
+
+  const total = rows.reduce((s,r) => s + r.attempts.length, 0);
+  const right = rows.reduce((s,r) => s + r.correct, 0);
+  $("stats").textContent = rows.length
+    ? `${rows.length} problems · ${(100*right/total).toFixed(1)}% of attempts correct · ${rows.filter(r => r.correct).length} solved at least once`
+    : "No problems match";
+
+  $("list").replaceChildren(...rows.map(r => el("button",
+    {className: "item" + (current && current.id === r.id ? " on" : ""), onclick: () => open(r)},
+    el("span", {className:"name"}, DATA.problems[r.id].title, el("br"),
+      el("small", {textContent:`${r.id} · ${r.difficulty ?? "unrated"}`})),
+    el("span", {className:"score" + (r.correct ? " some" : ""), textContent:`${r.correct}/${r.attempts.length}`}))));
+
+  if (!current && rows.length) open(rows[0]);
+  if (!rows.length) { current = null; $("main").replaceChildren(el("div", {className:"empty", textContent:"No problems match these filters."})); }
+}
+
+function open(row) {
+  current = row;
+  const good = row.attempts.findIndex(a => a.verdict === "AC");
+  attempt = Math.max(good, 0);
+  show();
+  list();
+  $("main").scrollTop = 0;
+}
+
+function tests(a, problem) {
+  const d = a.details;
+  if (!d) return [el("h3", {textContent:"Tests"}),
+    el("p", {className:"note", textContent: a.code
+      ? `Test-by-test results have not been recorded for this attempt yet (${problem.hidden} hidden tests). To record them: python -m eval.viewer --judge ${current.id}`
+      : "There was no code to run."})];
+  if (a.verdict === "CE") return [el("h3", {textContent:"Compiler output"}), el("pre", {textContent:d.log})];
+  const passed = d.hidden.filter(v => v === "AC").length;
+  const squares = Array.from({length: problem.hidden}, (_, i) => {
+    const v = d.hidden[i];
+    return v ? el("span", {className:"test", color:v, title:`Test ${i+1}: ${NAMES[v]}`, textContent:`${i+1} ${v === "AC" ? "✓" : v === "WA" ? "✗" : v}`})
+             : el("span", {className:"test skip", title:`Test ${i+1}: not run`, textContent:`${i+1} –`});
+  });
+  const samples = problem.samples.map((s, i) => {
+    const got = d.samples[i];
+    return el("div", {},
+      el("p", {}, `Sample ${i+1}: `, el("b", {textContent: got ? NAMES[got.verdict] : "not run"})),
+      el("div", {className:"sample"},
+        ...[["Input", s.input], ["Expected output", s.output], ["Model's output", got ? got.output || "(nothing)" : "—"]]
+          .map(([label, text]) => el("div", {}, el("label", {textContent:label}), el("pre", {textContent:text})))));
+  });
+  return [el("h3", {textContent:`Hidden tests: ${passed} of ${problem.hidden} passed`}),
+    el("div", {className:"tests"}, ...squares), el("h3", {textContent:"Sample tests"}), ...samples];
+}
+
+function show() {
+  const p = DATA.problems[current.id];
+  const a = current.attempts[attempt];
+  const left = el("section", {className:"card"},
+    el("h2", {textContent:p.title}),
+    el("div", {className:"meta"}, `${current.id} · ${current.difficulty ?? "unrated"} `,
+      p.url && el("a", {href:p.url, target:"_blank", rel:"noopener", textContent:"· open original ↗"})),
+    el("div", {}, ...p.tags.map(t => el("span", {className:"tag", textContent:t}))),
+    el("div", {className:"statement", textContent:readable(p.statement)}));
+  const right = el("section", {className:"card"},
+    el("h2", {textContent:`Solved ${current.correct} of ${current.attempts.length} times`}),
+    el("div", {className:"meta", textContent:"Each square is a separate attempt by the model. Click one to see its code."}),
+    el("div", {className:"attempts"}, ...current.attempts.map((x, i) => el("button",
+      {className:"attempt" + (i === attempt ? " on" : ""), color:x.verdict, title:NAMES[x.verdict],
+       textContent:`${i+1} ${x.verdict === "NOCODE" ? "–" : x.verdict}`,
+       onclick: () => { attempt = i; show(); }}))),
+    el("h3", {textContent:`Attempt ${attempt+1}`}),
+    el("p", {}, el("span", {className:"verdict", color:a.verdict, textContent:NAMES[a.verdict]})),
+    el("pre", {textContent: a.code ?? a.reply}),
+    ...tests(a, p));
+  $("main").replaceChildren(el("div", {className:"cols"}, left, right));
+}
+
+if (!DATA.runs.length) {
+  $("main").textContent = "No results found under runs/baseline/.";
+} else {
+  $("run").replaceChildren(...DATA.runs.map((r, i) => el("option", {value:i, textContent:r.name})));
+  $("run").onchange = e => setRun(+e.target.value);
+  for (const id of ["search","difficulty","solved","topic"]) $(id).oninput = list;
+  setRun(0);
+}
+</script>
+</body>
+</html>

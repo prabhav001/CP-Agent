@@ -8,8 +8,11 @@ def same_output(got: str, expected: str) -> bool:
     return got.split() == expected.split()
 
 
-def score(runner_stdout: str, tests: list[dict]) -> dict:
+def score(runner_stdout: str, tests: list[dict], detail: bool = False) -> dict:
     """Combine the runner's JSON lines with the expected outputs.
+
+    With detail, the result also lists each test that ran: its verdict, time and the start of its
+    output. That is for people looking at results; the agent must never see it for hidden tests.
 
     Raises ValueError if the output is not a complete runner report.
     """
@@ -20,14 +23,18 @@ def score(runner_stdout: str, tests: list[dict]) -> dict:
     total = len(tests)
     if not head["compile_ok"]:
         return {"verdict": "CE", "passed": 0, "total": total, "first_fail": None,
-                "log": head["log"]}
+                "log": head["log"], **({"per_test": []} if detail else {})}
 
     passed, timeouts, first_fail = 0, 0, None
+    per_test = []
     for i, (test, run) in enumerate(zip(tests, runs, strict=False)):
         verdict = run["status"]
         if verdict == "OK":
             verdict = "AC" if same_output(run["stdout"], test["output"]) else "WA"
         timeouts += verdict == "TLE"
+        if detail:
+            per_test.append({"verdict": verdict, "ms": run["ms"],
+                             "output": run.get("stdout", "")[:500]})
         if verdict == "AC":
             passed += 1
         elif first_fail is None:
@@ -38,4 +45,4 @@ def score(runner_stdout: str, tests: list[dict]) -> dict:
         raise ValueError("runner stopped early")
     verdict = "AC" if passed == total else first_fail["verdict"]
     return {"verdict": verdict, "passed": passed, "total": total, "first_fail": first_fail,
-            "log": ""}
+            "log": "", **({"per_test": per_test} if detail else {})}
