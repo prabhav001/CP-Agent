@@ -52,7 +52,11 @@ Extra, not in the build guide:
 3. [x] Main run: 1,427 steps in 5 hours, peak 14.9 GB, curves in MLflow (2026-12-11)
 4. [x] Dev-split pass@1 before and after: 24.2% to 53.8% (difference +29.5, 95% CI 18.8 to 39.8)
        - [x] Held-out, once for this configuration: 8.8% to 14.4% (+5.6, 95% CI 3.2 to 8.2)
-5. [ ] Second main run on the 396-problem pool, 3 hours (started 2026-12-15, `runs/grpo/pool396`)
+5. [x] Second main run on the 396-problem pool, full 3,000 steps, no time limit (`runs/grpo/pool396`)
+       - [x] First attempt stopped by an accidental 3-hour limit at step 744: dev pass@1 43.4%
+             (base 25.2%), kept as `grpo-pool396-dev`
+       - [x] Continued to step 3,000 (2026-12-16, 6.2 hours for the continued part, 3 hours before it), scored as
+             `grpo-pool396-full-dev`: dev pass@1 49.4% (95% CI 40.2 to 58.6), pass@8 68.4%
 6. [ ] Two ablations
        - [x] Grow the pool: all 6,546 candidates sampled, 396 training and 80 dev problems
              (2026-12-11)

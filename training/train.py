@@ -1,6 +1,6 @@
 """GRPO with LoRA, using the sandboxed judge as the reward.
 
-    bash scripts/gpu.sh python -m training.train --out runs/grpo/main --hours 5
+    bash scripts/gpu.sh python -m training.train --out runs/grpo/main
 
 Run the same command again to resume from the last checkpoint.
 """
@@ -19,7 +19,6 @@ from training.pool import POOL
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--hours", type=float, help="stop and save after this much wall-clock time")
     ap.add_argument("--max-steps", type=int, default=3000)
     ap.add_argument("--num-generations", type=int, default=8)
     ap.add_argument("--prompts-per-step", type=int, default=4)
@@ -46,16 +45,6 @@ def main() -> None:
     from judge.pool import Pool
     from judge.problems import ProblemStore
     from training.rewards import format_reward, judge_reward_fn
-
-    class StopAfter(TrainerCallback):
-        def __init__(self, hours: float):
-            self.deadline = time.time() + hours * 3600
-
-        def on_step_end(self, args, state, control, **kwargs):
-            if time.time() >= self.deadline:
-                control.should_save = True
-                control.should_training_stop = True
-            return control
 
     store = ProblemStore(PROBLEMS)
     ids = [json.loads(line)["id"] for line in POOL.read_text(encoding="utf-8").splitlines()]
@@ -111,7 +100,6 @@ def main() -> None:
             train_dataset=dataset,
             peft_config=LoraConfig(r=args.lora_rank, lora_alpha=2 * args.lora_rank,
                                    target_modules="all-linear", task_type="CAUSAL_LM"),
-            callbacks=[StopAfter(args.hours)] if args.hours else None,
         )
         args.out.mkdir(parents=True, exist_ok=True)
         checkpoint = get_last_checkpoint(str(args.out))

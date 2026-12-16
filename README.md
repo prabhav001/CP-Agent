@@ -69,10 +69,10 @@ Needs an NVIDIA GPU, Linux (or WSL), a CUDA build of PyTorch and vLLM 0.35.
 uv pip install -e ".[dev,train]"
 bash scripts/gpu.sh python -m eval.baseline --split train --limit 2000   # solve rates
 python -m training.pool                                                  # pool, dev split, histogram
-bash scripts/gpu.sh python -m training.train --out runs/grpo/main --hours 5 --use-vllm
+bash scripts/gpu.sh python -m training.train --out runs/grpo/main --use-vllm
 ```
 
-`scripts/overnight.sh` runs all of these, then compares the base and trained models on the dev split.
+`scripts/pipeline.sh` runs all of these, then compares the base and trained models on the dev split.
 
 ## Base model and date split
 
