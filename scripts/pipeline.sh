@@ -14,7 +14,7 @@ OUT=${OUT:-runs/grpo/main}
 NAME=${NAME:-grpo-main}  # results folder prefix under runs/baseline/
 export HF_HUB_OFFLINE=1   # the model is already cached; a network timeout must not stop the run
 mkdir -p runs
-echo $$ > runs/pipeline.pid
+[ -n "${KEEP_PID:-}" ] || echo $$ > runs/pipeline.pid   # a wrapper that sets KEEP_PID writes its own
 
 run() {
     echo "=== $(date '+%F %T') $*"

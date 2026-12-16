@@ -57,7 +57,10 @@ Extra, not in the build guide:
              (base 25.2%), kept as `grpo-pool396-dev`
        - [x] Continued to step 3,000 (2026-12-16, 6.2 hours for the continued part, 3 hours before it), scored as
              `grpo-pool396-full-dev`: dev pass@1 49.4% (95% CI 40.2 to 58.6), pass@8 68.4%
-6. [ ] Two ablations
+6. [ ] Two ablations, each the pool396 run with one change, 3,000 steps, scored on dev
+       (started 2026-12-16, `scripts/ablations.sh`, one after the other)
+       - [ ] Binary reward (all tests passed or nothing): `runs/grpo/binary`
+       - [ ] No format reward: `runs/grpo/no-format`
        - [x] Grow the pool: all 6,546 candidates sampled, 396 training and 80 dev problems
              (2026-12-11)
 7. [x] Reward hacking check: none found (see decision 42)
@@ -65,6 +68,11 @@ Extra, not in the build guide:
 ## Step 4: repair agent and LLMOps
 
 1. [ ] Agent loop over the MCP judge
+       - [x] Loop, best-of-k baseline and MCP client: `agent/loop.py`, 6 tests with a fake model
+             and an in-process judge (2026-12-16)
+       - [x] Runner over a split, model served by Ollama: `agent/run.py`
+       - [ ] First real run through Docker and a model (waits for the GPU and sandbox)
+       - [ ] Local model backend (vLLM or the merged 1.5B) once the GPU is free
 2. [ ] Equal-compute comparison with best-of-k
 3. [ ] Traces, viewer, CI evaluation, cost tracking
 

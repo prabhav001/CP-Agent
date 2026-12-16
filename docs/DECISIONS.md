@@ -183,3 +183,17 @@ Newest last. Each entry: what was decided, and why.
     continued from checkpoint 700 (its optimiser state is saved and the learning rate is constant,
     so this equals one uninterrupted run), and scored as `grpo-pool396-full-dev`. The step-744
     result stays in `runs/baseline/grpo-pool396-dev` for reference.
+54. **The two ablations are reward changes, run to the full 3,000 steps with no time limit.** Binary
+    reward (decision 30) and no format reward, each against the full pool396 run (dev pass@1 49.4%)
+    with everything else the same. They run one after the other because the GPU fits one run.
+    Compared on the dev split only (decision 40).
+55. **Agent design.** One attempt per turn: the model writes a program, the judge runs the
+    public tests through the MCP tool, and the model gets back the verdict, the number of public
+    tests passed, the number of the first failing test and the compile log. No test input or
+    output is ever returned (the MCP tool already guarantees that). Each turn shows the model the
+    problem, its last reply and the feedback on it, not the whole history, because the window is
+    8k tokens. It stops at the first program passing every public test, or after N turns. The
+    program handed in is the one passing the most public tests (latest among ties); hidden tests
+    run once on it and the result goes only to the trace. Best-of-k uses the same N attempts from
+    the original prompt with no feedback and the same public-test selection, so the two differ
+    only in feedback. Tokens generated are recorded for the equal-compute comparison.
