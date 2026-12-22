@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CP Agent traces</title>
+<style>
+:root { color-scheme:light dark; --bg:#f6f7f9; --panel:#fff; --text:#1c2128; --dim:#667080;
+  --line:#dfe3e8; --accent:#2a6fdb; --code:#f3f5f8; --ok:#1a7f37; --bad:#cf222e; --warn:#9a6700; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0f1216; --panel:#171b21; --text:#e3e7ec;
+  --dim:#8e98a5; --line:#2a313a; --accent:#6ea8ff; --code:#10141a; --ok:#3fb950; --bad:#f85149;
+  --warn:#d9a520; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:14px/1.55 system-ui,"Segoe UI",sans-serif;
+  display:grid; grid-template-columns:300px 1fr; grid-template-rows:auto 1fr; height:100vh; }
+header { grid-column:1/3; display:flex; gap:16px; align-items:center; padding:10px 16px;
+  background:var(--panel); border-bottom:1px solid var(--line); }
+h1 { font-size:16px; margin:0; } h2 { font-size:20px; margin:0 0 4px; }
+select, input { font:inherit; color:var(--text); background:var(--bg); border:1px solid var(--line);
+  border-radius:6px; padding:5px 8px; }
+#stats { color:var(--dim); margin-left:auto; }
+aside { overflow:auto; border-right:1px solid var(--line); background:var(--panel); }
+.item { display:flex; gap:8px; width:100%; text-align:left; padding:8px 12px; border:0; cursor:pointer;
+  background:none; color:inherit; font:inherit; border-bottom:1px solid var(--line); }
+.item:hover, .item.on { background:var(--bg); }
+.item .name { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.item small { color:var(--dim); }
+main { overflow:auto; padding:20px 24px 60px; }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px;
+  margin:0 0 16px; max-width:980px; }
+.meta { color:var(--dim); margin-bottom:8px; }
+.ok { color:var(--ok); font-weight:600; } .bad { color:var(--bad); font-weight:600; }
+.warn { color:var(--warn); font-weight:600; }
+pre { background:var(--code); border:1px solid var(--line); border-radius:8px; padding:10px;
+  overflow:auto; margin:8px 0 0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.statement { white-space:pre-wrap; overflow-wrap:anywhere; max-height:260px; overflow:auto; }
+.fb { border-left:3px solid var(--accent); padding-left:10px; margin-top:10px; color:var(--dim);
+  white-space:pre-wrap; }
+details > summary { cursor:pointer; color:var(--dim); }
+</style>
+</head>
+<body>
+<header>
+  <h1>CP Agent traces</h1>
+  <select id="run"></select>
+  <select id="show"><option value="all">all problems</option><option value="ok">solved</option>
+    <option value="bad">not solved</option><option value="rescued">solved after a retry</option></select>
+  <span id="stats"></span>
+</header>
+<aside id="list"></aside>
+<main id="detail"></main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const $ = id => document.getElementById(id);
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function verdictOf(p) { return p === null ? "no code" : p.verdict; }
+function rescued(r) { return r.correct && r.turns.length > 1; }
+
+for (const [i, run] of DATA.runs.entries()) $("run").append(new Option(run.name, i));
+let current = null;
+
+function showList() {
+  const run = DATA.runs[$("run").value];
+  if (!run) { $("stats").textContent = "no runs yet"; return; }
+  const mode = $("show").value;
+  const rows = run.rows.filter(r => mode === "all" || (mode === "ok" && r.correct) ||
+    (mode === "bad" && !r.correct) || (mode === "rescued" && rescued(r)));
+  const solved = run.rows.filter(r => r.correct).length, retried = run.rows.filter(rescued).length;
+  $("stats").textContent = `${solved}/${run.rows.length} solved · ${retried} after a retry · ` +
+    `${Math.round(run.rows.reduce((s, r) => s + r.tokens, 0) / run.rows.length)} tokens per problem`;
+  $("list").replaceChildren(...rows.map(r => {
+    const b = el("button", "item" + (r === current ? " on" : ""));
+    b.append(el("span", r.correct ? "ok" : "bad", r.correct ? "✓" : "✗"),
+      el("span", "name", DATA.problems[r.id].title), el("small", "", `${r.turns.length}×`));
+    b.onclick = () => { current = r; showList(); showDetail(r); };
+    return b;
+  }));
+}
+
+function showDetail(r) {
+  const p = DATA.problems[r.id], out = [];
+  const head = el("div", "card");
+  head.append(el("h2", "", p.title));
+  head.append(el("div", "meta", `${r.id} · ${r.tokens} tokens · ${r.turns.length} attempt(s)`));
+  const f = r.final;
+  const res = el("div", r.correct ? "ok" : "bad", f === null ? "Nothing was handed in (no program compiled)" :
+    `Hidden tests: ${f.verdict} (${f.passed} of ${f.total})`);
+  head.append(res);
+  const d = el("details"); d.append(el("summary", "", "Problem statement"), el("div", "statement", p.statement));
+  head.append(d);
+  out.push(head);
+  for (const t of r.turns) {
+    const c = el("div", "card");
+    const v = verdictOf(t.public);
+    const line = el("div", "meta"); line.append(`Attempt ${t.turn} · ${t.tokens} tokens · public tests: `);
+    line.append(el("span", v === "AC" ? "ok" : "bad", t.public ? `${v} (${t.public.passed} of ${t.public.total})` : v));
+    c.append(line);
+    c.append(el("pre", "", t.code !== null ? t.code : t.reply));
+    if (t.feedback) c.append(el("div", "fb", "Feedback to the model:\n" + t.feedback));
+    out.push(c);
+  }
+  $("detail").replaceChildren(...out);
+}
+$("run").onchange = $("show").onchange = () => { current = null; showList(); $("detail").replaceChildren(); };
+showList();
+</script>
+</body>
+</html>

@@ -77,6 +77,9 @@ Extra, not in the build guide:
        - [x] Comparison script with paired difference and tokens per run: `agent/compare.py`
        - [ ] Runs of the agent and best-of-k on the dev split (need Docker and a model)
 3. [ ] Traces, viewer, CI evaluation, cost tracking
+       - [x] Traces are saved per problem by `agent/run.py`; trace viewer: `python -m agent.viewer`
+             (attempts, verdicts, the feedback the model saw, hidden result; 3 tests)
+       - [ ] CI evaluation, cost tracking
 
 ## Step 5: final evaluation and write-up
 
