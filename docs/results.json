@@ -1,0 +1,254 @@
+{
+  "scores": {
+    "base-dev/dev": {
+      "pass@1": {
+        "mean": 0.2515625,
+        "ci95": [
+          0.21875,
+          0.28671875
+        ]
+      },
+      "pass@8": {
+        "mean": 0.8455633255633253,
+        "ci95": [
+          0.7935078185703186,
+          0.891675602175602
+        ]
+      },
+      "never_solved": 3,
+      "in_pool_band": 66,
+      "output_tokens_per_problem": 3476.8375,
+      "samples_per_problem": 16
+    },
+    "grpo-binary-dev/dev": {
+      "pass@1": {
+        "mean": 0.47265625,
+        "ci95": [
+          0.38515625,
+          0.56171875
+        ]
+      },
+      "pass@8": {
+        "mean": 0.732659285159285,
+        "ci95": [
+          0.6426091928904428,
+          0.8170271707459208
+        ]
+      },
+      "never_solved": 16,
+      "in_pool_band": 22,
+      "output_tokens_per_problem": 2991.95,
+      "samples_per_problem": 16
+    },
+    "grpo-main/codeforces": {
+      "pass@1": {
+        "mean": 0.01474056603773585,
+        "ci95": [
+          0.0026533018867924527,
+          0.030070754716981132
+        ]
+      },
+      "pass@8": {
+        "mean": 0.028398645379777456,
+        "ci95": [
+          0.009373488147073053,
+          0.051103047895500686
+        ]
+      },
+      "never_solved": 205,
+      "in_pool_band": 3,
+      "output_tokens_per_problem": 4422.127358490566,
+      "samples_per_problem": 16
+    },
+    "grpo-main/heldout": {
+      "pass@1": {
+        "mean": 0.14430147058823528,
+        "ci95": [
+          0.10049019607843138,
+          0.18965226715686262
+        ]
+      },
+      "pass@8": {
+        "mean": 0.2126395935219464,
+        "ci95": [
+          0.15857128029922146,
+          0.2681171728598199
+        ]
+      },
+      "never_solved": 156,
+      "in_pool_band": 14,
+      "output_tokens_per_problem": 3915.7598039215686,
+      "samples_per_problem": 16
+    },
+    "grpo-main-dev/dev": {
+      "pass@1": {
+        "mean": 0.46953125,
+        "ci95": [
+          0.38515625,
+          0.5578125
+        ]
+      },
+      "pass@8": {
+        "mean": 0.7488344988344987,
+        "ci95": [
+          0.6618957604895104,
+          0.8282490530303029
+        ]
+      },
+      "never_solved": 13,
+      "in_pool_band": 19,
+      "output_tokens_per_problem": 2924.0625,
+      "samples_per_problem": 16
+    },
+    "grpo-pool396-dev/dev": {
+      "pass@1": {
+        "mean": 0.434375,
+        "ci95": [
+          0.3703125,
+          0.50078125
+        ]
+      },
+      "pass@8": {
+        "mean": 0.8323727661227658,
+        "ci95": [
+          0.755680774087024,
+          0.9010028651903651
+        ]
+      },
+      "never_solved": 10,
+      "in_pool_band": 42,
+      "output_tokens_per_problem": 3251.1375,
+      "samples_per_problem": 16
+    },
+    "grpo-pool396-full-dev/dev": {
+      "pass@1": {
+        "mean": 0.49375,
+        "ci95": [
+          0.40234375,
+          0.5859570312499998
+        ]
+      },
+      "pass@8": {
+        "mean": 0.6837558275058274,
+        "ci95": [
+          0.5881234702797202,
+          0.7771156759906759
+        ]
+      },
+      "never_solved": 21,
+      "in_pool_band": 15,
+      "output_tokens_per_problem": 2737.575,
+      "samples_per_problem": 16
+    },
+    "Qwen2.5-Coder-1.5B-Instruct/codeforces": {
+      "pass@1": {
+        "mean": 0.010318396226415094,
+        "ci95": [
+          0.003537735849056604,
+          0.019162735849056603
+        ]
+      },
+      "pass@8": {
+        "mean": 0.037961252583894094,
+        "ci95": [
+          0.01632759928750495,
+          0.0644603234815499
+        ]
+      },
+      "never_solved": 202,
+      "in_pool_band": 7,
+      "output_tokens_per_problem": 5763.754716981132,
+      "samples_per_problem": 16
+    },
+    "Qwen2.5-Coder-1.5B-Instruct/heldout": {
+      "pass@1": {
+        "mean": 0.08792892156862746,
+        "ci95": [
+          0.05912990196078431,
+          0.11856617647058823
+        ]
+      },
+      "pass@8": {
+        "mean": 0.19368953486600546,
+        "ci95": [
+          0.1429339873089873,
+          0.24617192856163445
+        ]
+      },
+      "never_solved": 158,
+      "in_pool_band": 22,
+      "output_tokens_per_problem": 4714.901960784314,
+      "samples_per_problem": 16
+    },
+    "Qwen2.5-Coder-1.5B-Instruct/train": {
+      "pass@1": {
+        "mean": 0.041485258172930035,
+        "ci95": [
+          0.03801940116101436,
+          0.044912923923006415
+        ]
+      },
+      "pass@8": {
+        "mean": 0.11103668711368013,
+        "ci95": [
+          0.10414120760591888,
+          0.11794138920284658
+        ]
+      },
+      "never_solved": 5639,
+      "in_pool_band": 476,
+      "output_tokens_per_problem": 5220.36067827681,
+      "samples_per_problem": 16
+    },
+    "qwen2.5-coder-32b/heldout": {
+      "pass@1": {
+        "mean": 0.3293269230769231,
+        "ci95": [
+          0.266025641025641,
+          0.39503205128205127
+        ]
+      },
+      "pass@8": {
+        "mean": 0.4807692307692308,
+        "ci95": [
+          0.40384615384615385,
+          0.5576923076923077
+        ]
+      },
+      "never_solved": 81,
+      "in_pool_band": 28,
+      "output_tokens_per_problem": 3876.858974358974,
+      "samples_per_problem": 8
+    }
+  },
+  "training": {
+    "binary": {
+      "steps": 3001,
+      "gpu_hours": 9.08,
+      "tokens_trained_on": 57208423,
+      "training_problems": 396,
+      "peak_gpu_gb": 12.9,
+      "reward_first_100": 0.362,
+      "reward_last_100": 1.033
+    },
+    "main": {
+      "steps": 1427,
+      "gpu_hours": 4.76,
+      "tokens_trained_on": 27173552,
+      "training_problems": 206,
+      "peak_gpu_gb": 14.9,
+      "reward_first_100": 0.502,
+      "reward_last_100": 1.017
+    },
+    "pool396": {
+      "steps": 3000,
+      "gpu_hours": 8.56,
+      "tokens_trained_on": 56576818,
+      "training_problems": 396,
+      "peak_gpu_gb": 15.2,
+      "reward_first_100": 0.499,
+      "reward_last_100": 1.036
+    }
+  },
+  "agents": {}
+}

@@ -2,8 +2,11 @@
 
     python -m agent.run --mode repair --turns 4 --host http://HOST:11434 --model qwen2.5-coder:32b \
         --name agent-32b --split dev --limit 20
+    bash scripts/gpu.sh python -m agent.run --mode repair --backend vllm \
+        --model runs/grpo/pool396/merged --name agent-pool396 --split dev
 
-The model is served by Ollama (possibly on another machine); the judge runs here through MCP.
+The model is served by Ollama (possibly on another machine) or run here with vLLM; the judge runs
+here through MCP.
 Resumes: problems that already have a trace are skipped. Traces go to runs/agent/<name>/.
 """
 
@@ -13,7 +16,7 @@ import json
 from pathlib import Path
 
 from agent.loop import McpJudge, Reply, best_of_k, repair
-from eval.baseline import MANIFESTS, PROBLEMS, problem_order, read_results
+from eval.baseline import MANIFESTS, MODEL, PROBLEMS, REVISION, problem_order, read_results
 from eval.ollama import NUM_CTX, chat
 
 RUNS = Path("runs/agent")
@@ -33,12 +36,30 @@ def ollama_generate(host: str, model: str, temperature: float, max_tokens: int):
     return generate
 
 
+def vllm_generate(model: str, revision: str | None, temperature: float, max_tokens: int):
+    from vllm import LLM, SamplingParams
+
+    llm = LLM(model=model, revision=revision, max_model_len=8192, gpu_memory_utilization=0.85)
+    calls = 0
+
+    def generate(msgs: list[dict]) -> Reply:
+        nonlocal calls
+        calls += 1
+        out = llm.chat([msgs], SamplingParams(temperature=temperature, max_tokens=max_tokens,
+                                              seed=calls), use_tqdm=False)[0].outputs[0]
+        return Reply(out.text, len(out.token_ids))
+
+    return generate
+
+
 async def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=["repair", "best_of_k"], required=True)
     ap.add_argument("--turns", type=int, default=4, help="attempts per problem (k for best_of_k)")
-    ap.add_argument("--host", required=True)
+    ap.add_argument("--backend", choices=["ollama", "vllm"], default="ollama")
+    ap.add_argument("--host", help="Ollama address (backend ollama)")
     ap.add_argument("--model", required=True)
+    ap.add_argument("--revision", help="defaults to the pinned revision for the base model")
     ap.add_argument("--split", choices=MANIFESTS, required=True)
     ap.add_argument("--limit", type=int)
     ap.add_argument("--name", required=True)
@@ -46,6 +67,8 @@ async def main() -> None:
     ap.add_argument("--max-tokens", type=int, default=1024)
     ap.add_argument("--pool-size", type=int, default=4)
     args = ap.parse_args()
+    if args.backend == "ollama" and not args.host:
+        raise SystemExit("--host is required with the ollama backend")
 
     run = RUNS / args.name
     run.mkdir(parents=True, exist_ok=True)
@@ -63,7 +86,11 @@ async def main() -> None:
     from judge.problems import ProblemStore
 
     store = ProblemStore(PROBLEMS)
-    generate = ollama_generate(args.host, args.model, args.temperature, args.max_tokens)
+    if args.backend == "ollama":
+        generate = ollama_generate(args.host, args.model, args.temperature, args.max_tokens)
+    else:
+        revision = args.revision or (REVISION if args.model == MODEL else None)
+        generate = vllm_generate(args.model, revision, args.temperature, args.max_tokens)
     solve = repair if args.mode == "repair" else best_of_k
     async with McpJudge(pool_size=args.pool_size, problems=str(PROBLEMS)) as judge:
         for count, e in enumerate(todo, 1):
