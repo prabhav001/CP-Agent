@@ -59,8 +59,10 @@ Extra, not in the build guide:
              `grpo-pool396-full-dev`: dev pass@1 49.4% (95% CI 40.2 to 58.6), pass@8 68.4%
 6. [ ] Two ablations, each the pool396 run with one change, 3,000 steps, scored on dev
        (started 2026-12-16, `scripts/ablations.sh`, one after the other)
-       - [ ] Binary reward (all tests passed or nothing): `runs/grpo/binary`
-       - [ ] No format reward: `runs/grpo/no-format`
+       - [x] Binary reward (all tests passed or nothing): `runs/grpo/binary`, 3,000 steps, dev
+             pass@1 47.3% (95% CI 38.5 to 56.2), against 49.4% for the full-reward run
+       - [ ] No format reward: `runs/grpo/no-format` (stopped at step 290 when WSL restarted on
+             2026-12-17; resumed from checkpoint 250 on 2026-12-22)
        - [x] Grow the pool: all 6,546 candidates sampled, 396 training and 80 dev problems
              (2026-12-11)
 7. [x] Reward hacking check: none found (see decision 42)

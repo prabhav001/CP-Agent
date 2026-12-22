@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Stop the pipeline and remove its sandbox containers. Run pipeline.sh again to resume.
+# Stop whatever is running (the training pipeline, the ablations, the final evaluation) and remove
+# the sandbox containers. Run the same script again to resume: every stage picks up where it was.
 cd "$(dirname "$0")/.."
-if [ -f runs/pipeline.pid ]; then
-    # pipeline.sh leads its own process group (setsid), so this stops everything it started.
-    kill -TERM -- "-$(cat runs/pipeline.pid)" 2>/dev/null && echo "stopped"
-    rm -f runs/pipeline.pid
-fi
+for pidfile in runs/*.pid; do
+    [ -f "$pidfile" ] || continue
+    # These scripts lead their own process group (setsid), so this stops everything they started.
+    kill -TERM -- "-$(cat "$pidfile")" 2>/dev/null && echo "stopped $(basename "$pidfile" .pid)"
+    rm -f "$pidfile"
+done
 sleep 5
 docker ps -aq --filter label=cp-judge | xargs -r docker rm -f > /dev/null

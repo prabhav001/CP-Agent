@@ -197,3 +197,11 @@ Newest last. Each entry: what was decided, and why.
     run once on it and the result goes only to the trace. Best-of-k uses the same N attempts from
     the original prompt with no feedback and the same public-test selection, so the two differ
     only in feedback. Tokens generated are recorded for the equal-compute comparison.
+56. **The final configuration is the full pool396 run, fixed before the ablation results.** It is
+    the reference both ablations change one thing from, so picking it afterwards could not depend on
+    how the ablations turned out. Its held-out score is taken once (the first run's was taken earlier,
+    decision 40). The agent comparison uses four systems on the dev split and then once on the
+    held-out set: the base and the trained 1.5B, each as the repair agent and as best-of-k with
+    the same 4 attempts. That separates what training adds from what feedback adds. The 7B model is
+    scored before any training as a larger reference; a 7B GRPO run does not fit on one 24 GB card
+    with the settings used here (bf16 weights alone are 15 GB, and vLLM needs room beside them).
