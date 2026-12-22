@@ -74,6 +74,8 @@ Extra, not in the build guide:
        - [ ] First real run through Docker and a model (waits for the GPU and sandbox)
        - [ ] Local model backend (vLLM or the merged 1.5B) once the GPU is free
 2. [ ] Equal-compute comparison with best-of-k
+       - [x] Comparison script with paired difference and tokens per run: `agent/compare.py`
+       - [ ] Runs of the agent and best-of-k on the dev split (need Docker and a model)
 3. [ ] Traces, viewer, CI evaluation, cost tracking
 
 ## Step 5: final evaluation and write-up

@@ -1,6 +1,7 @@
 """The agent loop with a fake model and an in-process MCP judge. No GPU, no Docker."""
 
 import asyncio
+import json
 
 from agent.loop import McpJudge, Reply, best_of_k, feedback, repair
 from judge.mcp_server import build_server
@@ -94,3 +95,24 @@ def test_feedback_never_contains_test_data():
     text = feedback({"verdict": "WA", "passed": 1, "total": 2,
                      "first_fail": {"test": 1, "verdict": "WA"}, "compile_log": ""})
     assert "test 2" in text and "wrong answer" in text
+
+
+def test_compare_pairs_problems_and_reports_tokens(tmp_path, monkeypatch):
+    import agent.compare as cmp
+
+    def trace(pid, correct, tokens, attempts=2):
+        return {"id": pid, "correct": correct, "public_ac": correct, "tokens": tokens,
+                "attempts": [{}] * attempts}
+
+    rows = {"agent": [trace("a", True, 100), trace("b", True, 300), trace("c", False, 200)],
+            "bok": [trace("a", True, 90), trace("b", False, 310), trace("d", True, 5)]}
+    for name, traces in rows.items():
+        d = tmp_path / name
+        d.mkdir()
+        (d / "dev.traces.jsonl").write_text("\n".join(json.dumps(t) for t in traces))
+    monkeypatch.setattr(cmp, "RUNS", tmp_path)
+    out = cmp.compare("agent", ["bok"], "dev")
+    assert out["shared_problems"] == 2  # d and c are not in both
+    assert out["against"]["bok"]["difference"] == 0.5
+    assert out["against"]["bok"]["only_first"] == 1
+    assert out["runs"]["agent"]["tokens"] == 200
